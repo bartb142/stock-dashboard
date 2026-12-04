@@ -58,9 +58,20 @@ if util.checkFile('data/stock_dividend.csv'):
             options=df['year'].unique(),
             default=df['year'].max()
         )
-        dividend_by_code_df = df.query('year == @year_filter').groupby(by=['銘柄コード','銘柄','month'])['dividend'].sum().sort_values(ascending=False)
-        st.dataframe(dividend_by_code_df,
-                    column_config={'銘柄コード': st.column_config.NumberColumn(format='%d'),})
+        filtered_df = df.query('year == @year_filter')
+        tab_stock, tab_stock_month = st.tabs(["By Stock", "By Stock & Month"])
+        with tab_stock:
+            dividend_by_stock_df = filtered_df.groupby(by=['銘柄コード', '銘柄'])['dividend'].sum().sort_values(ascending=False)
+            st.dataframe(
+                dividend_by_stock_df,
+                column_config={'銘柄コード': st.column_config.NumberColumn(format='%d')},
+            )
+        with tab_stock_month:
+            dividend_by_code_df = filtered_df.groupby(by=['銘柄コード', '銘柄', 'month'])['dividend'].sum().sort_values(ascending=False)
+            st.dataframe(
+                dividend_by_code_df,
+                column_config={'銘柄コード': st.column_config.NumberColumn(format='%d')},
+            )
     with col2:
         st.bar_chart(annual_dividend, x='year',y='dividend',height=550)
     
